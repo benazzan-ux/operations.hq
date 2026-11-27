@@ -96,6 +96,13 @@ body.locked header,body.locked nav,body.locked main{display:none}
         <h3>Assign a task</h3>
         <div class="add"><select id="who" aria-label="Employee"></select><input id="task" placeholder="What do you need? Their work lands in Deliverables" maxlength="400" aria-label="Task"><button id="add" class="pri" type="button">Assign task</button></div>
       </div>
+      <div class="card" style="margin:0"><h3>Add a team member</h3>
+        <div class="add" style="flex-direction:column;align-items:stretch">
+          <input id="nu-n" placeholder="Name" maxlength="24" aria-label="Name">
+          <input id="nu-r" placeholder="Role, e.g. Sales Lead" maxlength="32" aria-label="Role">
+          <textarea id="nu-w" style="min-height:70px" placeholder="What does this person do? e.g. Finds leads and writes follow-up emails" maxlength="300" aria-label="Nature of work"></textarea>
+          <button id="nu-add" class="pri" type="button">Add user</button><small id="nu-msg"></small>
+        </div></div>
       <div class="card" style="margin:0"><h3>Activity</h3><ul id="log" class="lg"></ul></div>
     </div>
   </section>
@@ -128,7 +135,7 @@ const POOL={
  echo:['Reply to the support queue','Draft five outreach emails','Follow up with warm leads','Tag this week’s feedback']};
 const SEED=[['ada','Ramy','CEO','#f2b73f',60,['plan']],['atlas','Atlas','Research Lead','#6f97ff',45,['research']],['quill','Marwan','Content Lead','#b08cff',20,['writing']],['forge','Amber','Engineering Lead','#4cc58e',90,['code']],['ledger','Cara','Operations Lead','#3cc4d6',45,['data']],['echo','Shamma','Growth Lead','#ff7b8e',30,['support']]];
 const fresh=()=>({name:'My AI Company',meeting:false,read:'',since:[],draft:'',notes:[],log:[],agents:SEED.map(([id,n,r,c,xp,sk])=>({id,n,r,c,xp,sk,done:0,wk:0,q:POOL[id].slice(0,2),task:null}))});
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.agents&&s.agents.length===6)return s}catch(e){}return fresh()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.agents&&s.agents.length>=6)return s}catch(e){}return fresh()}
 let state=load(),tab='office';
 state.jobs=state.jobs||[];state.inbox=state.inbox||[];state.mail=state.mail||{to:'',on:false};
 state.jobs.forEach(j=>{if(j.s==='working'){j.s='error';j.out='This task was interrupted when the page reloaded. Assign it again.'}});
@@ -151,7 +158,7 @@ function tick(){
   if(!state.meeting)state.agents.forEach(a=>{
     if(a.brk>Date.now())return;
     if(!a.task){
-      if(!a.q.length&&Math.random()<.5)a.q.push(pick(POOL[a.id]));
+      if(!a.q.length&&POOL[a.id]&&Math.random()<.5)a.q.push(pick(POOL[a.id]));
       if(a.q.length)a.task={title:a.q.shift(),p:0};
     }else{
       a.task.p=a.task.job?(a.task.p>=100?100:Math.min(92,a.task.p+2+Math.random()*3)):a.task.p+3+Math.random()*8*(1+a.sk.length*.15);
@@ -247,7 +254,7 @@ async function runJob(a,title,brief,prev){
     const sample=await getSample();
     if(!sample)throw {message:'Claude is not available in this view. Open the page from your own claude.ai account and try again.'};
     const sk=a.sk.map(s=>SK.find(k=>k.id===s).n).join(', ')||'general work';
-    const r=await sample(`You are ${a.n}, the ${a.r} at ${state.name}, a small company made of AI employees. Your boss, the CEO, just gave you a task. Your strengths: ${sk}.\nRules: write as a colleague. Start with one short friendly line to the boss. Then deliver the finished work, complete and ready to use (plain text, short headings allowed, no tables). End with one line that asks a question or proposes the next step. Reply in the same language as the task. Never claim to have done things you cannot do, such as browsing the web or sending emails; if the task needs live data, say what you would need.\n${prev?'Your previous deliverable:\n'+prev+'\nThe boss asks for these changes: ':'Task: '}${brief}`,{modelTier:'default',cache:false});
+    const r=await sample(`You are ${a.n}, the ${a.r} at ${state.name}, a small company made of AI employees. Your boss, the CEO, just gave you a task. Your strengths: ${sk}.${a.w?' What you do day to day: '+a.w+'.':''}\nRules: write as a colleague. Start with one short friendly line to the boss. Then deliver the finished work, complete and ready to use (plain text, short headings allowed, no tables). End with one line that asks a question or proposes the next step. Reply in the same language as the task. Never claim to have done things you cannot do, such as browsing the web or sending emails; if the task needs live data, say what you would need.\n${prev?'Your previous deliverable:\n'+prev+'\nThe boss asks for these changes: ':'Task: '}${brief}`,{modelTier:'default',cache:false});
     j.s='done';j.out=r.text||'(empty reply)';dbLog(j);
     state.inbox.unshift({t:Date.now(),a:a.id,j:id,r:false});
     if(a.task&&a.task.job===id)a.task.p=100;else addXP(a,15);
@@ -290,7 +297,7 @@ async function roll(){
       const el=$('#roll').lastElementChild.querySelector('.say');say={id:a.id,text:''};
       const day=new Date().toDateString(),real=state.jobs.filter(j=>j.a===a.id&&(j.s==='working'||(j.s==='done'&&new Date(j.t).toDateString()===day))).map(j=>j.title+(j.s==='working'?' (in progress)':' (finished)')),routine=[a.task&&!a.task.job?a.task.title:null,...a.q].filter(Boolean);
       const sk=a.sk.map(s=>SK.find(k=>k.id===s).n).join(', ')||'general work';
-      const res=await sample(`You are ${a.n}, the ${a.r} at ${state.name}, a small company of AI employees. You are in a team meeting with your boss, the CEO, and every colleague is listening. Speak in first person, naturally, no markdown, maximum 70 words, in ${lang}. First introduce yourself in two short sentences: who you are, your strengths (${sk}), and that you are level ${lv(a)} (${ttl(a)}). Then tell the boss your tasks for today.\nTasks the boss gave you: ${real.length?real.join('; '):'none yet, say so and ask for one'}.\nYour routine board (placeholders from the system, not from the boss): ${routine.join('; ')||'empty'}. Mention routine items briefly and say they are routine.`,{modelTier:'quick',cache:false,onText:({text})=>{r.text=text;say.text=text;el.textContent=text}});
+      const res=await sample(`You are ${a.n}, the ${a.r} at ${state.name}, a small company of AI employees. You are in a team meeting with your boss, the CEO, and every colleague is listening. Speak in first person, naturally, no markdown, maximum 70 words, in ${lang}. First introduce yourself in two short sentences: who you are, your strengths (${sk}),${a.w?' what you do ('+a.w+'),':''} and that you are level ${lv(a)} (${ttl(a)}). Then tell the boss your tasks for today.\nTasks the boss gave you: ${real.length?real.join('; '):'none yet, say so and ask for one'}.\nYour routine board (placeholders from the system, not from the boss): ${routine.join('; ')||'empty'}. Mention routine items briefly and say they are routine.`,{modelTier:'quick',cache:false,onText:({text})=>{r.text=text;say.text=text;el.textContent=text}});
       r.text=res.text;say.text=res.text;el.textContent=res.text;save();
       await sleep(Math.min(6000,1500+res.text.length*25));
     }
@@ -317,12 +324,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   try{await sendMail(`[${state.name}] Test email from your team`,'This is a test. If you can read it, your employees can email you their work.');toast('Opened in your email app.')}catch(x){toast(mailErr(x))}});
 document.addEventListener('input',e=>{if(e.target.id==='mail-to'){state.mail.to=e.target.value;save()}});
 document.addEventListener('change',e=>{if(e.target.id==='mail-on'){state.mail.on=e.target.checked;save()}});
+const PAL=['#f4a261','#9b8cff','#58c4dd','#e76f9a','#a3d95b','#ffb86b'];
+function fillWho(){$('#who').innerHTML=state.agents.map(a=>`<option value="${a.id}">${esc(a.n)}, ${esc(a.r)}</option>`).join('')}
+$('#nu-add').onclick=()=>{
+  const cl=v=>v.replace(/[<>&"]/g,'').trim(),n=cl($('#nu-n').value),r=cl($('#nu-r').value),w=cl($('#nu-w').value),msg=$('#nu-msg');
+  if(!n||!r){msg.textContent='Enter a name and a role.';return}
+  state.agents.push({id:'u'+Math.random().toString(36).slice(2,7),n,r,w,c:PAL[(state.agents.length-6)%PAL.length],xp:0,sk:[],done:0,wk:0,q:[],task:null});
+  log(`${n} joined as ${r}`,'task');save();fillWho();paint();
+  ['#nu-n','#nu-r','#nu-w'].forEach(x=>$(x).value='');msg.textContent=`${n} was added and has a desk in the New team members area.`;
+};
 $('#add').onclick=addTask;$('#task').onkeydown=e=>{if(e.key==='Enter')addTask()};
 $('#theme').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
 $('#co').value=state.name;
 $('#who').innerHTML=state.agents.map(a=>`<option value="${a.id}">${a.n}, ${a.r}</option>`).join('');
-const cv=$('#cv'),cx=cv.getContext('2d'),W=800,H=500;cv.width=W*2;cv.height=H*2;
+let H=500;const cv=$('#cv'),cx=cv.getContext('2d'),W=800;cv.width=W*2;cv.height=H*2;
 const SEAT={ada:[150,125],ledger:[370,125],quill:[150,245],echo:[370,245],forge:[150,365],atlas:[370,365]};
+const BASE=['ada','atlas','quill','forge','ledger','echo'];
+function ensureSeats(){
+  const ex=state.agents.filter(a=>!BASE.includes(a.id));
+  ex.forEach((a,j)=>{if(!SEAT[a.id])SEAT[a.id]=[[150,370][j%2],575+Math.floor(j/2)*120]});
+  const nh=500+Math.ceil(ex.length/2)*120;if(nh!==H){H=nh;cv.height=H*2}
+}
 const DEST={
  meet:{e:[565,110],s:[[615,152,[[565,152]]],[660,152,[[565,152]]],[705,152,[[565,152]]],[615,70,[[565,70]]],[660,70,[[565,70]]],[705,70,[[565,70]]]]},
  play:{e:[565,285],s:[[598,270],[598,300],[640,327,[[565,327]]],[680,327,[[565,327]]],[720,327,[[565,327]]],[748,285,[[565,327],[748,327]]]]},
@@ -333,7 +355,7 @@ const M={};let go=null,sel=null,last=performance.now(),infoTxt='';
 const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)};
 const C=(x,y,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
 const T=(s,x,y,c)=>{cx.font='bold 12px "DM Sans",sans-serif';cx.fillStyle=c;cx.fillText(s,x,y)};
-const sp=(w,a)=>{if(w==='desk'){const s=SEAT[a.id];return{x:s[0],y:s[1]-6,ay:s[1]+20,v:[],e:null}}const D=DEST[w],s=D.s[state.agents.indexOf(a)];return{x:s[0],y:s[1],v:s[2]||[],e:D.e}};
+const sp=(w,a)=>{if(w==='desk'){const s=SEAT[a.id];return{x:s[0],y:s[1]-6,ay:s[1]+20,v:[],e:null}}const D=DEST[w],i=state.agents.indexOf(a),s0=D.s[i%6],k=Math.floor(i/6);return{x:s0[0]+k*16,y:s0[1]+k*10,v:s0[2]||[],e:D.e}};
 function route(a,m,w){
  const f=m.sp,t=sp(w,a),p=[];
  if(f.e){[...f.v].reverse().forEach(q=>p.push(q));p.push(f.e,[520,f.e[1]])}else p.push([f.x,f.ay],[520,f.ay]);
@@ -345,6 +367,7 @@ function scene(){
  for(let x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
  R(0,0,W,30,'#e9eef2');for(let x=14;x<W-30;x+=62){R(x,6,50,18,'#8ec1e8');R(x+24,6,2,18,'#fff')}
  ZN.forEach(z=>{R(20,z[2],480,110,z[1]);T(z[0],30,z[2]+102,'#fff')});
+ for(let r=0;r<Math.ceil(state.agents.filter(a=>!BASE.includes(a.id)).length/2);r++){R(20,500+r*120,480,110,'#8e7cc3');T('New team members',30,500+r*120+102,'#fff')}
  for(const id in SEAT){const[x,y]=SEAT[id];R(x-40,y-46,80,34,'#f4f6f8');R(x-12,y-42,24,5,'#26303b');R(x-14,y-30,28,8,'#c9d1d8');C(x,y+4,9,'#2b3440')}
  R(100,420,320,62,'#e5d3b8');T('Hall',112,440,'#7a5a3a');
  R(545,40,235,165,'#c9d3d8');cx.strokeStyle='#6fb0de';cx.lineWidth=3;cx.beginPath();cx.moveTo(545,40);cx.lineTo(545,90);cx.moveTo(545,130);cx.lineTo(545,205);cx.lineTo(780,205);cx.stroke();
@@ -379,7 +402,7 @@ function bubble(m,txt){
   cx.fillStyle='#10151f';L.forEach((s,i)=>cx.fillText(s,x-w/2+8,y+16+i*15));
 }
 function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;const t=Date.now();
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=Date.now();ensureSeats();
  state.agents.forEach(a=>{
   const m=M[a.id]||(M[a.id]={x:SEAT[a.id][0],y:SEAT[a.id][1]-6,path:[],sp:sp('desk',a),at:'desk',f:-Math.PI/2,sit:true});
   if(a.ld===undefined)a.ld=a.done;
