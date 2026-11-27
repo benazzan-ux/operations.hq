@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Company HQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e8edf0;--panel:#f7f9fa;--ink:#14213d;--mute:#566475;--line:#c5cfd8;--blue:#2457e6;--green:#1f7f55;--amber:#a56d00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--panel:#172230;--ink:#e6ecf3;--mute:#9aa8ba;--line:#2b3a4b;--blue:#7ea2ff;--green:#4cc58e;--amber:#f2b73f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1620;--panel:#172230;--ink:#e6ecf3;--mute:#9aa8ba;--line:#2b3a4b;--blue:#7ea2ff;--green:#4cc58e;--amber:#f2b73f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,sans-serif}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 16px 8px;flex-wrap:wrap}
+.co{font:700 28px/1.1 'Bricolage Grotesque',Georgia,serif;background:none;border:0;border-bottom:2px dashed transparent;color:var(--ink);width:100%;max-width:420px;padding:2px 0}
+.co:focus{border-color:var(--blue);outline:0}
+.meta{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:13px}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);padding:5px 10px;border-radius:3px;font:inherit;font-size:13px;cursor:pointer}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px;border-bottom:2px solid var(--ink)}
+nav button{background:none;border:0;padding:10px 12px;font:inherit;font-weight:500;color:var(--mute);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--blue)}
+#dot,#idot{display:none;width:8px;height:8px;border-radius:50%;background:#d6485f;margin-left:6px}
+.out{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1.5px solid var(--line);padding:12px;border-radius:3px;max-height:360px;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;z-index:5;cursor:pointer;max-width:90vw}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.on{display:block}
+.plan{border:2px solid var(--ink);background:var(--panel);padding:12px;display:grid;gap:12px;border-radius:4px}
+.desks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.desk{border:1.5px solid var(--ink);background:var(--bg);padding:10px;border-radius:3px;box-shadow:3px 3px 0 var(--c)}
+.desk.ceo{padding:14px;box-shadow:5px 5px 0 var(--c)}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.who span{color:var(--mute);font-size:12.5px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--c);color:#10151f;display:grid;place-items:center;font:700 16px 'Bricolage Grotesque',Georgia,serif;flex:none}
+.st{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1.5px solid currentColor}
+.st.working{color:var(--green)}.st.idle{color:var(--amber)}.st.meeting{color:var(--blue)}
+.st.working::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tk{margin:10px 0 8px;min-height:2.9em;font-weight:500}
+.bar{height:8px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);transition:width .8s}
+small{color:var(--mute)}
+.room{border:2px dashed var(--mute);padding:10px 12px;border-radius:3px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.side{margin-top:16px;display:grid;gap:12px;align-content:start}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add select,.add input{font:inherit;padding:9px 10px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:3px}
+.add input{flex:1;min-width:150px}
+.pri{background:var(--ink);color:var(--bg);border:0;padding:9px 14px;font:inherit;font-weight:700;border-radius:3px;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ul.lg{list-style:none;margin:0;padding:0}
+ul.lg li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+ul.lg time{color:var(--mute);flex:none;width:64px}
+h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0 0 8px}
+.card{background:var(--panel);border:1.5px solid var(--ink);padding:14px;border-radius:4px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row>.grow{flex:1;min-width:140px}
+.chip{border:1.5px solid var(--c);background:none;color:var(--ink);padding:4px 10px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--c);color:#10151f;font-weight:700}
+.chip:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+.big{font:700 34px/1 'Bricolage Grotesque',Georgia,serif}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:3px}
+ol{padding-left:20px;margin:0 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(min-width:860px){#office.on{display:grid;grid-template-columns:1fr 300px;gap:16px}.side{margin:0}}
+.floor{margin-bottom:14px}.fb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.cw{overflow-x:auto;border:2px solid var(--ink);border-radius:4px}.cw canvas{display:block;width:100%;min-width:680px;height:auto;cursor:pointer}.fi{margin:8px 0 0;color:var(--mute);min-height:1.5em}.ghost.on{background:var(--ink);color:var(--bg)}
+body.locked header,body.locked nav,body.locked main{display:none}
+#gate[hidden]{display:none}
+</style>
+</head>
+<body class="locked">
+<div id="gate" class="card" style="max-width:420px;margin:80px auto;text-align:center"></div>
+<header class="top">
+  <input id="co" class="co" aria-label="Company name" maxlength="32">
+  <div class="meta"><span id="clock"></span><button id="theme" class="ghost" type="button">Light or dark</button></div>
+</header>
+<nav id="tabs">
+  <button type="button" data-t="office" class="on">Office</button>
+  <button type="button" data-t="inbox">Deliverables<i id="idot"></i></button>
+  <button type="button" data-t="brief">Morning brief<i id="dot"></i></button>
+  <button type="button" data-t="meet">Sunday meeting</button>
+  <button type="button" data-t="team">Levels</button>
+  <button type="button" data-t="skills">Skills library</button>
+</nav>
+<main>
+  <section id="office" class="tab on">
+    <div><div class="floor"><div class="fb"><button class="ghost" type="button" data-go="meet">Meeting room</button><button class="ghost" type="button" data-go="cafe">Cafeteria</button><button class="ghost" type="button" data-go="play">Playground</button><button class="ghost on" type="button" data-go="">Back to desks</button></div><div class="cw"><canvas id="cv" role="img" aria-label="Top-down view of the office where the AI employees walk between their desks, the meeting room, the cafeteria and the playground"></canvas></div><p id="fi" class="fi"></p></div>
+    <div class="plan">
+      <div id="ceo"></div>
+      <div id="desks" class="desks"></div>
+      <div id="room" class="room"></div>
+    </div></div>
+    <div class="side">
+      <div class="card" style="margin:0">
+        <h3>Assign a task</h3>
+        <div class="add"><select id="who" aria-label="Employee"></select><input id="task" placeholder="What do you need? Their work lands in Deliverables" maxlength="400" aria-label="Task"><button id="add" class="pri" type="button">Assign task</button></div>
+      </div>
+      <div class="card" style="margin:0"><h3>Activity</h3><ul id="log" class="lg"></ul></div>
+    </div>
+  </section>
+  <section id="inbox" class="tab"></section>
+  <section id="brief" class="tab"></section>
+  <section id="meet" class="tab"></section>
+  <section id="team" class="tab"></section>
+  <section id="skills" class="tab"></section>
+</main>
+<script id="app" type="text/plain">
+const $=s=>document.querySelector(s),KEY='aihq.v1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TITLES=['Trainee','Associate','Specialist','Senior','Lead','Principal','Distinguished'];
+const SK=[
+ {id:'research',n:'Deep research',d:'Searches, cross-checks sources and summarizes with citations.',m:1},
+ {id:'writing',n:'Long-form writing',d:'Drafts posts, memos and reports in the company voice.',m:1},
+ {id:'support',n:'Customer replies',d:'Answers customer questions in a consistent tone.',m:1},
+ {id:'code',n:'Code and automation',d:'Builds and debugs tools, scripts and integrations.',m:2},
+ {id:'data',n:'Data analysis',d:'Cleans spreadsheets and turns numbers into charts.',m:2},
+ {id:'plan',n:'Project planning',d:'Breaks goals into tasks, owners and dates.',m:2},
+ {id:'outreach',n:'Outreach and negotiation',d:'Writes cold emails and handles follow-ups.',m:3},
+ {id:'strategy',n:'Strategy memos',d:'Weighs options and recommends a decision.',m:4}];
+const POOL={
+ ada:['Review this week’s priorities','Decide the next product bet','Draft the investor update','Approve the hiring plan'],
+ atlas:['Summarize competitor pricing','Scan industry news','Interview-style market survey','Compare three vendors'],
+ quill:['Write the weekly newsletter','Rewrite the homepage headline','Draft a case study','Edit the help-center article'],
+ forge:['Fix the signup bug','Automate the weekly report','Review open pull requests','Speed up the dashboard'],
+ ledger:['Reconcile this month’s invoices','Update the budget sheet','Schedule next week’s calls','Chase two late payments'],
+ echo:['Reply to the support queue','Draft five outreach emails','Follow up with warm leads','Tag this week’s feedback']};
+const SEED=[['ada','Ramy','CEO','#f2b73f',60,['plan']],['atlas','Atlas','Research Lead','#6f97ff',45,['research']],['quill','Marwan','Content Lead','#b08cff',20,['writing']],['forge','Amber','Engineering Lead','#4cc58e',90,['code']],['ledger','Cara','Operations Lead','#3cc4d6',45,['data']],['echo','Shamma','Growth Lead','#ff7b8e',30,['support']]];
+const fresh=()=>({name:'My AI Company',meeting:false,read:'',since:[],draft:'',notes:[],log:[],agents:SEED.map(([id,n,r,c,xp,sk])=>({id,n,r,c,xp,sk,done:0,wk:0,q:POOL[id].slice(0,2),task:null}))});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.agents&&s.agents.length===6)return s}catch(e){}return fresh()}
+let state=load(),tab='office';
+state.jobs=state.jobs||[];state.inbox=state.inbox||[];state.mail=state.mail||{to:'',on:false};
+state.jobs.forEach(j=>{if(j.s==='working'){j.s='error';j.out='This task was interrupted when the page reloaded. Assign it again.'}});
+state.agents.forEach(a=>{if(a.task&&a.task.job)a.task=null});
+const REN={ada:'Ramy',quill:'Marwan',forge:'Amber',ledger:'Cara',echo:'Shamma'},OLDN={Ada:'Ramy',Quill:'Marwan',Forge:'Amber',Ledger:'Cara',Echo:'Shamma'};
+state.agents.forEach(a=>{if(REN[a.id])a.n=REN[a.id]});
+const fixN=s=>String(s).replace(/\b(Ada|Quill|Forge|Ledger|Echo)\b/g,m=>OLDN[m]);
+state.log.forEach(l=>l.m=fixN(l.m));state.since=state.since.map(fixN);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}try{window.cloudSave&&window.cloudSave()}catch(e){}}
+const lv=a=>Math.floor(Math.sqrt(a.xp/40))+1;
+const pct=a=>{const L=lv(a),lo=40*(L-1)**2,hi=40*L*L;return Math.round((a.xp-lo)/(hi-lo)*100)};
+const ttl=a=>TITLES[Math.min(lv(a)-1,6)];
+const today=()=>new Date().toDateString();
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function log(m,k){state.log.unshift({t:Date.now(),m,k});state.log=state.log.slice(0,30)}
+function addXP(a,n){const b=lv(a);a.xp+=n;if(lv(a)>b)log(`${a.n} reached level ${lv(a)}: ${ttl(a)}`,'lvl')}
+function nextSun(){const d=new Date();d.setHours(10,0,0,0);d.setDate(d.getDate()+(7-d.getDay())%7);if(d<new Date())d.setDate(d.getDate()+7);return d}
+
+function tick(){
+  if(!state.meeting)state.agents.forEach(a=>{
+    if(a.brk>Date.now())return;
+    if(!a.task){
+      if(!a.q.length&&Math.random()<.5)a.q.push(pick(POOL[a.id]));
+      if(a.q.length)a.task={title:a.q.shift(),p:0};
+    }else{
+      a.task.p=a.task.job?(a.task.p>=100?100:Math.min(92,a.task.p+2+Math.random()*3)):a.task.p+3+Math.random()*8*(1+a.sk.length*.15);
+      if(a.task.p>=100){
+        const t=a.task.title;a.task=null;a.done++;a.wk++;addXP(a,15+a.sk.length*3);
+        const m=`${a.n} finished “${t}”`;log(m,'done');state.since.unshift(m);state.since=state.since.slice(0,8);
+      }
+    }
+  });
+  save();paint();
+}
+function card(a){
+  const t=a.task,st=state.meeting?'meeting':t?'working':'idle';
+  return `<div class="desk ${a.id==='ada'?'ceo':''}" style="--c:${a.c}"><div class="who"><b class="av">${a.n[0]}</b><div><strong>${a.n}</strong><span>${a.r}</span></div><em class="st ${st}">${st}</em></div>
+  <p class="tk">${st==='meeting'?'In the Sunday meeting':t?esc(t.title):'Waiting for a task'}</p>
+  <div class="bar"><i style="width:${t&&!state.meeting?Math.min(100,Math.round(t.p)):0}%"></i></div>
+  <small>Level ${lv(a)}, ${a.q.length} queued</small></div>`;
+}
+function paint(){
+  $('#ceo').innerHTML=card(state.agents[0]);
+  $('#desks').innerHTML=state.agents.slice(1).map(card).join('');
+  $('#room').innerHTML=`<strong>Meeting room</strong><span>${state.meeting?'Everyone is in the meeting':'Empty until '+nextSun().toLocaleDateString(undefined,{weekday:'long'})}</span>`;
+  $('#log').innerHTML=state.log.slice(0,8).map(l=>`<li><time>${hm(l.t)}</time><span>${esc(l.m)}</span></li>`).join('')||'<li><span>No activity yet. Tasks will appear here as they finish.</span></li>';
+  $('#dot').style.display=state.read===today()?'none':'inline-block';$('#idot').style.display=state.inbox.some(m=>!m.r)?'inline-block':'none';
+  $('#clock').textContent=new Date().toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const cd=$('#cd');if(cd){const ms=nextSun()-new Date();cd.textContent=`${Math.floor(ms/864e5)}d ${Math.floor(ms%864e5/36e5)}h ${Math.floor(ms%36e5/6e4)}m`}
+  if(tab==='team')renderTeam();
+}
+function renderBrief(){
+  const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',read=state.read===today();
+  const need=state.agents.filter(a=>!a.task&&!a.q.length);
+  $('#brief').innerHTML=`<div class="card"><h2>${g}. Here’s your brief.</h2><small>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</small></div>
+  <div class="card"><h3>Today’s focus</h3>${state.agents.map(a=>{const t=a.task?`${esc(a.task.title)} (${Math.min(100,Math.round(a.task.p))}%)`:a.q.length?esc(a.q[0]):'Needs a task';return `<div class="row"><b class="av" style="--c:${a.c}">${a.n[0]}</b><strong>${a.n}</strong><span class="grow">${t}</span></div>`}).join('')}</div>
+  <div class="card"><h3>Finished since your last brief</h3>${state.since.length?'<ul class="lg">'+state.since.map(m=>`<li><span>${esc(m)}</span></li>`).join('')+'</ul>':'<small>Nothing finished yet.</small>'}</div>
+  <div class="card"><h3>Needs your attention</h3>${need.length?need.map(a=>`<div class="row"><strong>${a.n}</strong><span>has no task queued. Assign one in the Office tab.</span></div>`).join(''):'<small>Every employee has work lined up.</small>'}
+  <div class="row"><strong>Next meeting</strong><span>${nextSun().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} at 10:00</span></div></div>
+  <button class="pri" type="button" data-act="read" ${read?'disabled':''}>${read?'Brief read for today':'Mark brief as read'}</button>`;
+}
+function renderMeet(){
+  const A=state.agents,total=A.reduce((s,a)=>s+a.wk,0),lvls=state.log.filter(l=>l.k==='lvl').slice(0,4),gaps=A.filter(a=>a.sk.length<2);
+  $('#meet').innerHTML=`<div class="card"><small>Next Sunday meeting</small><div class="big" id="cd"></div><small>${nextSun().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} at 10:00</small></div>
+  <div class="card"><h3>Roll call</h3><small>Each employee introduces themselves and tells you their tasks for today.</small><div class="add" style="margin-top:10px"><select id="roll-lang" aria-label="Language"><option value="English">English</option><option value="Arabic">العربية</option></select><button class="pri" type="button" data-act="roll">Start roll call</button></div><div id="roll"></div></div>
+  <div class="card"><h3>Agenda</h3><ol>
+   <li><strong>Wins this week:</strong> ${total} tasks finished. ${[...A].sort((x,y)=>y.wk-x.wk).slice(0,3).map(a=>`${a.n} ${a.wk}`).join(', ')}.</li>
+   <li><strong>Level-ups:</strong> ${lvls.length?lvls.map(l=>esc(l.m)).join('; '):'none yet'}.</li>
+   <li><strong>Skills to assign:</strong> ${gaps.length?gaps.map(a=>a.n).join(', ')+' have fewer than 2 skills':'everyone has 2 or more skills'}.</li>
+   <li><strong>Decisions for the CEO:</strong> write them below.</li></ol>
+  <textarea id="notes" aria-label="Meeting notes" placeholder="Decisions, action items, who owns what">${esc(state.draft)}</textarea>
+  <div class="btns">${state.meeting?'<button class="pri" type="button" data-act="end">End meeting and save notes</button>':'<button class="pri" type="button" data-act="run">Start meeting now</button>'}</div>
+  ${state.meeting?'<small>Work is paused. Ending the meeting gives every employee +20 XP.</small>':''}</div>
+  <div class="card"><h3>Past meetings</h3>${state.notes.length?state.notes.slice(0,4).map(n=>`<div class="row"><strong>${esc(n.d)}</strong><span class="grow">${esc(n.text)}</span><small>${n.wins} tasks finished</small></div>`).join(''):'<small>Saved notes will appear here.</small>'}</div>`;
+  renderRoll();paint();
+}
+function renderTeam(){
+  $('#team').innerHTML=[...state.agents].sort((a,b)=>b.xp-a.xp).map(a=>`<div class="card" style="box-shadow:4px 4px 0 ${a.c}"><div class="who"><b class="av" style="--c:${a.c}">${a.n[0]}</b><div><strong>${a.n}</strong><span>${a.r}</span></div><strong>Level ${lv(a)}: ${ttl(a)}</strong></div>
+  <div class="bar" style="margin:10px 0 4px;--c:${a.c}"><i style="width:${pct(a)}%"></i></div><small>${a.xp} XP, ${a.done} tasks finished. Each task earns XP, and skills add a bonus.</small>
+  <div class="btns">${a.sk.length?a.sk.map(s=>`<span class="chip on" style="--c:${a.c}">${SK.find(k=>k.id===s).n}</span>`).join(''):'<small>No skills assigned yet.</small>'}</div></div>`).join('');
+}
+function renderSkills(){
+  $('#skills').innerHTML=SK.map(s=>`<div class="card"><h3>${s.n}</h3><small>${s.d} Unlocks at level ${s.m}.</small><div class="btns">${state.agents.map(a=>{const on=a.sk.includes(s.id),lock=lv(a)<s.m&&!on;return `<button type="button" class="chip ${on?'on':''}" style="--c:${a.c}" data-act="sk" data-a="${a.id}" data-s="${s.id}" ${lock?`disabled title="${a.n} needs level ${s.m}"`:''} aria-pressed="${on}">${a.n}</button>`}).join('')}</div></div>`).join('');
+}
+function show(t){
+  tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id===t));
+  ({inbox:renderInbox,brief:renderBrief,meet:renderMeet,team:renderTeam,skills:renderSkills}[t]||paint)();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]');if(t)return show(t.dataset.t);
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='read'){state.read=today();state.since=[];renderBrief()}
+  if(act==='run'){state.meeting=true;log('Sunday meeting started','meet');renderMeet()}
+  if(act==='end'){
+    const text=($('#notes').value||'').trim(),wins=state.agents.reduce((s,a)=>s+a.wk,0);
+    state.notes.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),text:text||'No notes taken',wins});
+    state.agents.forEach(a=>{addXP(a,20);a.wk=0});state.meeting=false;state.draft='';log('Meeting ended, +20 XP each','meet');renderMeet();
+  }
+  if(act==='sk'){const a=state.agents.find(x=>x.id===b.dataset.a),s=b.dataset.s;a.sk=a.sk.includes(s)?a.sk.filter(x=>x!==s):[...a.sk,s];renderSkills()}
+  save();
+});
+document.addEventListener('input',e=>{if(e.target.id==='notes')state.draft=e.target.value;if(e.target.id==='co')state.name=e.target.value;save()});
+function addTask(){
+  const a=state.agents.find(x=>x.id===$('#who').value),v=$('#task').value.trim();if(!a||!v)return;
+  $('#task').value='';runJob(a,v.slice(0,60),v);
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;t.onclick=()=>{show('inbox');t.remove()};document.body.append(t);setTimeout(()=>t.remove(),7000)}
+async function runJob(a,title,brief,prev){
+  const id='j'+Date.now(),j={id,a:a.id,title,s:'working',out:'',t:Date.now()};
+  state.jobs.unshift(j);state.jobs=state.jobs.slice(0,30);
+  if(a.task&&!a.task.job)a.q.unshift(a.task.title);
+  a.task={title,p:0,job:id};dbLog(j);log(`New task for ${a.n}: ${title}`,'task');save();paint();if(tab==='inbox')renderInbox();
+  try{
+    const sample=await getSample();
+    if(!sample)throw {message:'Claude is not available in this view. Open the page from your own claude.ai account and try again.'};
+    const sk=a.sk.map(s=>SK.find(k=>k.id===s).n).join(', ')||'general work';
+    const r=await sample(`You are ${a.n}, the ${a.r} at ${state.name}, a small company made of AI employees. Your boss, the CEO, just gave you a task. Your strengths: ${sk}.\nRules: write as a colleague. Start with one short friendly line to the boss. Then deliver the finished work, complete and ready to use (plain text, short headings allowed, no tables). End with one line that asks a question or proposes the next step. Reply in the same language as the task. Never claim to have done things you cannot do, such as browsing the web or sending emails; if the task needs live data, say what you would need.\n${prev?'Your previous deliverable:\n'+prev+'\nThe boss asks for these changes: ':'Task: '}${brief}`,{modelTier:'default',cache:false});
+    j.s='done';j.out=r.text||'(empty reply)';dbLog(j);
+    state.inbox.unshift({t:Date.now(),a:a.id,j:id,r:false});
+    if(a.task&&a.task.job===id)a.task.p=100;else addXP(a,15);
+    toast(`${a.n} delivered “${title}”. Tap to open.`);
+  }catch(e){
+    j.s='error';j.out=(e&&((e.code?'['+e.code+'] ':'')+(e.message||'')))||'Something went wrong.';dbLog(j);
+    state.inbox.unshift({t:Date.now(),a:a.id,j:id,r:false});
+    if(a.task&&a.task.job===id)a.task=null;
+    toast(`${a.n} could not finish “${title}”.`);
+  }
+  save();paint();if(tab==='inbox')renderInbox();
+}
+function renderInbox(){
+  state.inbox.forEach(m=>m.r=true);save();$('#idot').style.display='none';
+  const A=id=>state.agents.find(a=>a.id===id);
+  $('#inbox').innerHTML=mailCard()+(!state.jobs.length?'<div class="card"><h3>No deliverables yet</h3><small>Assign a task in the Office tab. When an employee finishes, the work lands here and you get a notification.</small></div>':state.jobs.map(j=>{const a=A(j.a);return `<div class="card" style="box-shadow:4px 4px 0 ${a.c}"><div class="who"><b class="av" style="--c:${a.c}">${a.n[0]}</b><div><strong>${a.n}</strong><span>${a.r}</span></div><em class="st ${j.s==='working'?'working':j.s==='done'?'meeting':'idle'}">${j.s}</em></div><h3 style="margin-top:10px">${esc(j.title)}</h3>${j.s==='working'?'<small>Working on it. This usually takes under a minute.</small>':`<div class="out" id="o-${j.id}"></div>${j.s==='done'?`<div class="btns"><button class="ghost" type="button" data-act="copy" data-j="${j.id}">Copy</button><button class="ghost" type="button" data-act="dl" data-j="${j.id}">Download</button><button class="ghost" type="button" data-act="mail" data-j="${j.id}">Email me</button>${j.mail?`<small>${esc(j.mail)}</small>`:''}</div><div class="add" style="margin-top:10px"><input id="r-${j.id}" placeholder="Ask for changes" maxlength="300" aria-label="Ask for changes"><button class="pri" type="button" data-act="rev" data-j="${j.id}">Send</button></div>`:''}`}</div>`}).join(''));
+  state.jobs.forEach(j=>{const o=$('#o-'+j.id);if(o)o.textContent=j.out});const me=$('#mail-to');if(me)me.value=state.mail.to||'';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||!b.dataset.j)return;
+  const j=state.jobs.find(x=>x.id===b.dataset.j);if(!j)return;const act=b.dataset.act;
+  if(act==='copy'){try{await navigator.clipboard.writeText(j.out);toast('Copied')}catch(x){toast('Select the text and copy it by hand')}}
+  if(act==='dl'){try{await saveFile({filename:(j.title.replace(/[^\w\u0600-\u06FF]+/g,'-').slice(0,40)||'deliverable')+'.md',data:j.out})}catch(x){if(!x||x.code!=='declined')toast('Download is not available here. Use Copy instead.')}}
+  if(act==='rev'){const i=$('#r-'+j.id),v=i&&i.value.trim();if(!v)return;runJob(state.agents.find(a=>a.id===j.a),'Revise: '+j.title.slice(0,50),v,j.out)}
+  if(act==='mail'){j.mail='Sending…';renderInbox();mailJob(j,state.agents.find(x=>x.id===j.a))}
+});
+let rolling=false,say=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function renderRoll(){const o=$('#roll');if(!o)return;const R=state.roll||[];o.innerHTML=R.map(r=>`<div class="row"><b class="av" style="--c:${r.c}">${r.n[0]}</b><div class="grow"><strong>${esc(r.n)}, ${esc(r.r)}</strong><div class="say" style="white-space:pre-wrap"></div></div></div>`).join('');o.querySelectorAll('.say').forEach((d,i)=>d.textContent=R[i].text)}
+async function roll(){
+  if(rolling)return;rolling=true;const btn=$('[data-act="roll"]');if(btn)btn.disabled=true;
+  state.roll=[];renderRoll();
+  go='meet';document.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x.dataset.go==='meet'));
+  try{
+    const sample=await getSample();if(!sample)throw {message:'Claude is not available in this view. Open the page from your own claude.ai account.'};
+    const lang=$('#roll-lang').value;
+    for(let n=0;n<30&&state.agents.some(a=>M[a.id]&&M[a.id].path.length);n++)await sleep(500);
+    for(const a of state.agents){
+      const r={n:a.n,r:a.r,c:a.c,text:''};state.roll.push(r);renderRoll();
+      const el=$('#roll').lastElementChild.querySelector('.say');say={id:a.id,text:''};
+      const day=new Date().toDateString(),real=state.jobs.filter(j=>j.a===a.id&&(j.s==='working'||(j.s==='done'&&new Date(j.t).toDateString()===day))).map(j=>j.title+(j.s==='working'?' (in progress)':' (finished)')),routine=[a.task&&!a.task.job?a.task.title:null,...a.q].filter(Boolean);
+      const sk=a.sk.map(s=>SK.find(k=>k.id===s).n).join(', ')||'general work';
+      const res=await sample(`You are ${a.n}, the ${a.r} at ${state.name}, a small company of AI employees. You are in a team meeting with your boss, the CEO, and every colleague is listening. Speak in first person, naturally, no markdown, maximum 70 words, in ${lang}. First introduce yourself in two short sentences: who you are, your strengths (${sk}), and that you are level ${lv(a)} (${ttl(a)}). Then tell the boss your tasks for today.\nTasks the boss gave you: ${real.length?real.join('; '):'none yet, say so and ask for one'}.\nYour routine board (placeholders from the system, not from the boss): ${routine.join('; ')||'empty'}. Mention routine items briefly and say they are routine.`,{modelTier:'quick',cache:false,onText:({text})=>{r.text=text;say.text=text;el.textContent=text}});
+      r.text=res.text;say.text=res.text;el.textContent=res.text;save();
+      await sleep(Math.min(6000,1500+res.text.length*25));
+    }
+  }catch(e){const o=$('#roll');if(o){const d=document.createElement('p');d.textContent=(e&&e.message)||'The roll call stopped.';o.append(d)}}
+  say=null;rolling=false;const b2=$('[data-act="roll"]');if(b2)b2.disabled=false;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="roll"]'))roll()});
+let DB=null,ERRN=0;
+(async()=>{try{DB=window.claude&&await window.claude.use('db')}catch(e){}})();
+function dbLog(j){try{if(DB)DB.doc('jobs/'+j.id).set({agent:j.a,title:j.title,status:j.s,error:j.s==='error'?String(j.out).slice(0,300):'',chars:(j.out||'').length,mail:j.mail||'',started:j.t,updated:Date.now()}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>{try{if(DB&&ERRN++<20)DB.doc('errors/e'+Date.now()).set({msg:String(e.message).slice(0,300),at:Date.now()}).catch(()=>{})}catch(x){}});
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function mailCard(){return `<div class="card"><h3>Get work by email</h3><small>Press Email me on any deliverable to open it in your email app.</small><div class="add" style="margin-top:10px"><input id="mail-to" type="email" placeholder="you@example.com" aria-label="Your email address"><button class="ghost" type="button" data-act="mailtest">Open a test email</button></div></div>`}
+function mailErr(e){const c=e&&e.code;return c==='bad_address'?e.message:c==='server_not_connected'?'Gmail is not connected. Add it in claude.ai Settings, Connectors.':c==='needs_reauth'?'Gmail needs to be reconnected in claude.ai Settings, Connectors.':c==='approval_required'||c==='blocked_by_policy'?'Sending needs your approval. Open this page in claude.ai and allow it.':'The email may not have been sent. Check your Gmail Sent folder before trying again.'}
+async function sendMail(subject,body){
+  const to=(state.mail.to||'').trim();if(!EM.test(to))throw {code:'bad_address',message:'Enter a valid email address first.'};
+  await window.cloudMail(to,subject,body);
+}
+async function mailJob(j,a){
+  try{await sendMail(`[${state.name}] ${a.n} delivered: ${j.title}`,`${a.n}, ${a.r}\n\n${j.out}`);j.mail='Opened in your email app'}catch(e){j.mail=mailErr(e)}
+  dbLog(j);save();if(tab==='inbox')renderInbox();
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="mailtest"]');if(!b)return;
+  try{await sendMail(`[${state.name}] Test email from your team`,'This is a test. If you can read it, your employees can email you their work.');toast('Opened in your email app.')}catch(x){toast(mailErr(x))}});
+document.addEventListener('input',e=>{if(e.target.id==='mail-to'){state.mail.to=e.target.value;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='mail-on'){state.mail.on=e.target.checked;save()}});
+$('#add').onclick=addTask;$('#task').onkeydown=e=>{if(e.key==='Enter')addTask()};
+$('#theme').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
+$('#co').value=state.name;
+$('#who').innerHTML=state.agents.map(a=>`<option value="${a.id}">${a.n}, ${a.r}</option>`).join('');
+const cv=$('#cv'),cx=cv.getContext('2d'),W=800,H=500;cv.width=W*2;cv.height=H*2;
+const SEAT={ada:[150,125],ledger:[370,125],quill:[150,245],echo:[370,245],forge:[150,365],atlas:[370,365]};
+const DEST={
+ meet:{e:[565,110],s:[[615,152,[[565,152]]],[660,152,[[565,152]]],[705,152,[[565,152]]],[615,70,[[565,70]]],[660,70,[[565,70]]],[705,70,[[565,70]]]]},
+ play:{e:[565,285],s:[[598,270],[598,300],[640,327,[[565,327]]],[680,327,[[565,327]]],[720,327,[[565,327]]],[748,285,[[565,327],[748,327]]]]},
+ cafe:{e:[565,430],s:[[598,440],[630,410],[662,440,[[565,468],[662,468]]],[690,440,[[565,468],[690,468]]],[720,410,[[565,395],[720,395]]],[752,440,[[565,468],[752,468]]]]}};
+const SKIN=['#f1c9a5','#d9a37a','#e8b88f','#b9845c','#f1c9a5','#c98f66'];
+const ZN=[['Management and accounts','#8d99a3',50],['Marketing','#2fb5ac',170],['Engineering and research','#3d7fe0',290]];
+const M={};let go=null,sel=null,last=performance.now(),infoTxt='';
+const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)};
+const C=(x,y,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+const T=(s,x,y,c)=>{cx.font='bold 12px "DM Sans",sans-serif';cx.fillStyle=c;cx.fillText(s,x,y)};
+const sp=(w,a)=>{if(w==='desk'){const s=SEAT[a.id];return{x:s[0],y:s[1]-6,ay:s[1]+20,v:[],e:null}}const D=DEST[w],s=D.s[state.agents.indexOf(a)];return{x:s[0],y:s[1],v:s[2]||[],e:D.e}};
+function route(a,m,w){
+ const f=m.sp,t=sp(w,a),p=[];
+ if(f.e){[...f.v].reverse().forEach(q=>p.push(q));p.push(f.e,[520,f.e[1]])}else p.push([f.x,f.ay],[520,f.ay]);
+ if(t.e)p.push([520,t.e[1]],t.e,...t.v);else p.push([520,t.ay],[t.x,t.ay]);
+ p.push([t.x,t.y]);m.sp=t;return p;
+}
+function scene(){
+ R(0,0,W,H,'#d8a766');cx.strokeStyle='rgba(110,60,15,.16)';cx.lineWidth=1;
+ for(let x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+ R(0,0,W,30,'#e9eef2');for(let x=14;x<W-30;x+=62){R(x,6,50,18,'#8ec1e8');R(x+24,6,2,18,'#fff')}
+ ZN.forEach(z=>{R(20,z[2],480,110,z[1]);T(z[0],30,z[2]+102,'#fff')});
+ for(const id in SEAT){const[x,y]=SEAT[id];R(x-40,y-46,80,34,'#f4f6f8');R(x-12,y-42,24,5,'#26303b');R(x-14,y-30,28,8,'#c9d1d8');C(x,y+4,9,'#2b3440')}
+ R(100,420,320,62,'#e5d3b8');T('Hall',112,440,'#7a5a3a');
+ R(545,40,235,165,'#c9d3d8');cx.strokeStyle='#6fb0de';cx.lineWidth=3;cx.beginPath();cx.moveTo(545,40);cx.lineTo(545,90);cx.moveTo(545,130);cx.lineTo(545,205);cx.lineTo(780,205);cx.stroke();
+ R(600,85,120,50,'#4a2f27');DEST.meet.s.forEach(s=>C(s[0],s[1],8,'#2b3440'));T('Meeting room',555,58,'#33414d');
+ R(560,225,220,120,'#2fb5ac');R(620,262,100,46,'#2f6fd0');R(669,262,2,46,'#fff');T('Playground',570,242,'#fff');
+ R(545,365,235,125,'#efe0c6');C(630,440,20,'#fff');C(720,440,20,'#fff');DEST.cafe.s.forEach(s=>C(s[0],s[1],6,'#b88a5a'));R(545,478,235,12,'#7a5a3a');T('Cafeteria',555,384,'#7a5a3a');
+ [[40,44],[505,44],[30,468],[512,400],[535,216]].forEach(p=>{C(p[0],p[1],9,'#2f8f4e');C(p[0],p[1],4,'#46b86a')});
+}
+function person(a,m){
+ const t=Date.now(),b=m.path.length?Math.sin(t/110)*1.4:(m.sit&&a.task?Math.sin(t/160)*.6:0),i=state.agents.indexOf(a);
+ cx.save();cx.translate(m.x,m.y+b);
+ cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(1,3,12,8,0,0,7);cx.fill();
+ cx.rotate(m.f);cx.fillStyle=a.c;cx.beginPath();cx.ellipse(0,0,6,12,0,0,7);cx.fill();
+ cx.strokeStyle='#10151f';cx.lineWidth=sel===a.id?3:1.2;cx.stroke();
+ C(2,0,6.5,SKIN[i]);cx.fillStyle='#2b211b';cx.beginPath();cx.arc(2,0,6.5,Math.PI*.5,Math.PI*1.5);cx.fill();
+ cx.restore();
+ const s=a.n+', '+a.r,y=m.y-(m.sit?64:24);cx.font='bold 12px "DM Sans",sans-serif';const w=cx.measureText(s).width+12;
+ cx.fillStyle='rgba(16,21,31,.88)';cx.beginPath();(cx.roundRect||cx.rect).call(cx,m.x-w/2,y-12,w,18,4);cx.fill();
+ T(s,m.x-w/2+6,y+1,'#fff');
+ if(a.task&&m.sit)R(m.x-w/2+3,y+3,(w-6)*Math.min(1,a.task.p/100),2,a.c);
+}
+function info(){
+ const a=state.agents.find(x=>x.id===sel);let s='Tap an employee on the floor to see what they’re doing.';
+ if(a){const m=M[a.id],P={desk:'at their desk',meet:'in the meeting room',cafe:'in the cafeteria',play:'in the playground'};s=`${a.n}, ${a.r}: ${m.path.length?'walking to':'now'} ${P[m.at]}${a.task&&m.at==='desk'?', working on “'+a.task.title+'”':''}. Level ${lv(a)}.`}
+ if(s!==infoTxt){infoTxt=s;$('#fi').textContent=s}
+}
+function bubble(m,txt){
+  const ws=txt.split(/\s+/),ls=[];let l='';ws.forEach(w=>{if((l+' '+w).trim().length>32){ls.push(l);l=w}else l=(l+' '+w).trim()});ls.push(l);
+  const L=ls.slice(-3);cx.font='12px "DM Sans",sans-serif';const w=Math.max(...L.map(s=>cx.measureText(s).width))+16,h=L.length*15+10;
+  const x=Math.max(w/2+4,Math.min(W-w/2-4,m.x)),y=m.y+20;
+  cx.fillStyle='#fff';cx.strokeStyle='#10151f';cx.lineWidth=1.5;cx.beginPath();(cx.roundRect||cx.rect).call(cx,x-w/2,y,w,h,6);cx.fill();cx.stroke();
+  cx.fillStyle='#10151f';L.forEach((s,i)=>cx.fillText(s,x-w/2+8,y+16+i*15));
+}
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=Date.now();
+ state.agents.forEach(a=>{
+  const m=M[a.id]||(M[a.id]={x:SEAT[a.id][0],y:SEAT[a.id][1]-6,path:[],sp:sp('desk',a),at:'desk',f:-Math.PI/2,sit:true});
+  if(a.ld===undefined)a.ld=a.done;
+  if(a.done!==a.ld){a.ld=a.done;a.brk=t+7000+Math.random()*6000;a.bd=pick(['cafe','play','play'])}
+  const w=go||(state.meeting?'meet':a.brk>t?a.bd:'desk');
+  if(w!==m.at){m.at=w;m.path=route(a,m,w)}
+  if(m.path.length){m.sit=false;const q=m.path[0],dx=q[0]-m.x,dy=q[1]-m.y,d=Math.hypot(dx,dy),s=72*dt;if(d<=s){m.x=q[0];m.y=q[1];m.path.shift()}else{m.x+=dx/d*s;m.y+=dy/d*s;m.f=Math.atan2(dy,dx)}}
+  else{m.sit=w==='desk';if(m.sit)m.f=-Math.PI/2}
+ });
+ cx.setTransform(2,0,0,2,0,0);scene();
+ [...state.agents].sort((p,q)=>M[p.id].y-M[q.id].y).forEach(a=>person(a,M[a.id]));
+ if(say&&say.text){const sa=state.agents.find(x=>x.id===say.id);if(sa)bubble(M[sa.id],say.text)}
+ info();requestAnimationFrame(frame);
+}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let b=null,bd=26;state.agents.forEach(a=>{const m=M[a.id],d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;b=a.id}});sel=b});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;go=g.dataset.go||null;document.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x===g))});
+requestAnimationFrame(frame);
+tick();setInterval(tick,2500);
+</script>
+<script>
+// Firebase web app config for project ai-agent-5a75e.
+// This config is public by design. Your data is protected by firestore.rules, not by hiding this file.
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCQ-7BOL97EsfjPfeoafLgwLUG9xQukj_Q",
+  authDomain: "ai-agent-5a75e.firebaseapp.com",
+  projectId: "ai-agent-5a75e",
+  storageBucket: "ai-agent-5a75e.firebasestorage.app",
+  messagingSenderId: "744940559746",
+  appId: "1:744940559746:web:ac312f5b18856ad820839b",
+  measurementId: "G-DK6C8YV0RR"
+};
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const KEY = 'aihq.v1', gate = document.getElementById('gate'), cfg = window.FIREBASE_CONFIG;
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const say = h => { gate.hidden = false; gate.innerHTML = h; };
+
+if (!cfg || !cfg.apiKey) {
+  say('<h2>AI Company HQ</h2><p>Add your Firebase web config to <b>firebase-config.js</b>, then reload.</p>');
+} else {
+  const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
+  let user = null, timer = null, started = false;
+
+  window.saveFile = async ({ filename, data }) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: 'text/markdown' }));
+    a.download = filename; document.body.append(a); a.click(); a.remove();
+  };
+  // Company data is saved to Firestore (free Spark plan). The API key below is NOT part of it.
+  window.cloudSave = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const s = localStorage.getItem(KEY);
+      if (user && s) setDoc(doc(db, 'companies', user.uid), { state: s, updated: serverTimestamp() }).catch(e => console.warn('Cloud save failed', e));
+    }, 1500);
+  };
+  // Opens the deliverable in the user's own email app (no server needed).
+  window.cloudMail = async (to, subject, text) => {
+    const body = text.length > 1800 ? text.slice(0, 1800) + '\n\n[Shortened. Use Copy or Download for the full text.]' : text;
+    location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  };
+  // The employees call the Anthropic API straight from this browser with your own key.
+  window.getSample = async () => async prompt => {
+    let key = localStorage.getItem('aihq.key');
+    if (!key) {
+      key = (window.prompt('Paste your Anthropic API key. It is stored only in this browser, never in Firebase or GitHub.') || '').trim();
+      if (!key) throw { message: 'An Anthropic API key is needed for the employees to work.' };
+      localStorage.setItem('aihq.key', key);
+    }
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 2000, messages: [{ role: 'user', content: String(prompt) }] })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401) localStorage.removeItem('aihq.key');
+      throw { message: (j.error && j.error.message) || 'The Anthropic API returned HTTP ' + res.status };
+    }
+    return { text: (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('') };
+  };
+
+  onAuthStateChanged(auth, async u => {
+    if (!u) {
+      if (started) return location.reload();
+      say('<h2>AI Company HQ</h2><p>Sign in to open your company.</p><button class="pri" id="gbtn" type="button">Sign in with Google</button>');
+      document.getElementById('gbtn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => say('<p>' + esc(e.message) + '</p>'));
+      return;
+    }
+    user = u;
+    try {
+      const snap = await getDoc(doc(db, 'companies', u.uid));
+      const last = localStorage.getItem('aihq.uid');
+      if (snap.exists()) localStorage.setItem(KEY, snap.data().state);
+      else if (last && last !== u.uid) localStorage.removeItem(KEY);
+      localStorage.setItem('aihq.uid', u.uid);
+    } catch (e) { say('<p>Could not reach Firestore: ' + esc(e.message) + '</p>'); return; }
+    if (started) return;
+    started = true; gate.hidden = true; document.body.classList.remove('locked');
+    const s = document.createElement('script');
+    s.textContent = document.getElementById('app').textContent;
+    document.body.append(s);
+  });
+}
+</script>
+</body>
+</html>
